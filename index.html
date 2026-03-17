@@ -361,6 +361,20 @@
     let selectedResponse = null;
     let matchesFound = 0;
 
+    const responseDisplayPatterns = [
+        ["Supportive", "Apathetic", "Hostile", "Defensive"],
+        ["Hostile", "Supportive", "Defensive", "Apathetic"],
+        ["Defensive", "Hostile", "Apathetic", "Supportive"],
+        ["Apathetic", "Defensive", "Supportive", "Hostile"]
+    ];
+
+    function getDisplayResponses(responses, scenarioIndex) {
+        const pattern = responseDisplayPatterns[scenarioIndex % responseDisplayPatterns.length];
+        return pattern
+            .map(type => responses.find(response => response.type === type))
+            .filter(Boolean);
+    }
+
     function startGame() {
         document.getElementById('intro-screen').classList.add('hidden');
         document.getElementById('game-ui').classList.remove('hidden');
@@ -377,7 +391,8 @@
         
         const list = document.getElementById('responses-list');
         list.innerHTML = "";
-        s.responses.forEach((r, i) => {
+        const displayResponses = getDisplayResponses(s.responses, currentScen);
+        displayResponses.forEach((r) => {
             const div = document.createElement('div');
             div.className = "response-item";
             div.innerText = r.text;
